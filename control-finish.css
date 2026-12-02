@@ -1,0 +1,37 @@
+/* Final control alignment and glow boundary correction, shared across portfolio pages. */
+@media screen {
+html body .site-header-shell .site-header-actions :is(.site-nav-pill,.site-nav-universe){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding-top:0!important;padding-bottom:0!important;line-height:1.25!important;
+}
+html body .site-header-shell .site-header-actions .control-label{
+ display:inline-block;line-height:1.25!important;position:relative;top:1px;
+}
+html body .site-header-shell .site-header-actions :is(svg,.site-sparkle){
+ align-self:center!important;flex-shrink:0;line-height:1!important;
+}
+html body #chapters :is(#contact,#approach) .chapter-content,
+html body #chapters :is(#contact,#approach) .chapter-content-inner{
+ overflow:visible!important;clip-path:none!important;contain:none!important;
+}
+html body #chapters :is(.contact-actions,.approach-links,.chips),
+html body :is(.site-header-actions,.site-footer-links,.resume-actions,.resume-next-links){
+ overflow:visible!important;clip-path:none!important;contain:none!important;
+ filter:none!important;box-shadow:none!important;background:transparent!important;
+}
+html body #chapters :is(#contact,#approach) :is(.contact-actions a,.philosophy-link){
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body #chapters :is(.contact-actions a,.philosophy-link,.cta,.chip),
+html body :is(.site-footer-links a,.resume-action,.site-header-shell .site-nav-pill,.site-header-shell .site-nav-universe){
+ box-shadow:0 0 8px var(--aura-close),0 0 16px var(--aura-far)!important;
+}
+html body #chapters :is(.contact-actions a,.philosophy-link,.cta,.chip):is(:hover,:focus-visible),
+html body :is(.site-footer-links a,.resume-action,.site-header-shell .site-nav-pill,.site-header-shell .site-nav-universe):is(:hover,:focus-visible){
+ box-shadow:0 0 10px var(--aura-close),0 0 20px var(--aura-far)!important;
+}
+@media (prefers-contrast:more){
+ html body #chapters :is(.contact-actions a,.philosophy-link,.cta,.chip),
+ html body :is(.site-footer-links a,.resume-action,.site-header-shell .site-nav-pill,.site-header-shell .site-nav-universe){box-shadow:none!important}
+}
+}
