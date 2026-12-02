@@ -5,7 +5,7 @@ html body .site-header-shell .site-header-actions :is(.site-nav-pill,.site-nav-u
  padding-top:0!important;padding-bottom:0!important;line-height:1.25!important;
 }
 html body .site-header-shell .site-header-actions .control-label{
- display:inline-block;line-height:1.25!important;position:relative;top:1px;
+ display:inline-block;font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;color:inherit!important;line-height:1.25!important;position:relative;top:1px;
 }
 html body .site-header-shell .site-header-actions :is(svg,.site-sparkle){
  align-self:center!important;flex-shrink:0;line-height:1!important;

@@ -18,7 +18,8 @@ A personal portfolio focused on web content strategy, CMS implementation, UX and
 | `philosophy.html` | Personal philosophy, work approach and creative perspective |
 | `component-lab.html` | Component library in progress, currently showing a functioning constellation navigation demo |
 | `theme.css` / `theme.js` / `theme-control.css` | Shared accessible light and dark themes and celestial toggle |
-| `site-shell.css` / `site-shell.js` | Shared headers, compact footer and horizontal gesture protection |
+| `site-navigation.js` | Shared header navigation markup with page-specific variants; loaded before theme and page controllers |
+| `site-shell.css` / `site-shell.js` | Shared header styling, compact footer and horizontal gesture protection |
 | `constellation-demo.js` / `constellation-lab-finish.css` | Live constellation demonstration, keyboard navigation, and documented source |
 
 Everything is a static file and runs without a build step. Each portfolio page keeps its content separate from its styles, and interactive pages keep their behavior in dedicated JavaScript files.
