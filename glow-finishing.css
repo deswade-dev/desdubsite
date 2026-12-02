@@ -176,3 +176,36 @@ html[data-theme="light"]{--aura-close:rgba(159,72,142,.17);--aura-far:rgba(162,8
   width:100%!important;min-width:100%!important;max-width:100%!important;
  }
 }
+
+/* 2026-12-02: remove clipping at the chapter content boundary, not just the pill row. */
+#chapters #contact .chapter-content,
+#chapters #approach .chapter-content{
+ overflow:visible!important;
+}
+#chapters #contact .chapter-content-inner,
+#chapters #approach .chapter-content-inner{
+ overflow:visible!important;
+}
+#chapters #contact .contact-actions,
+#chapters #approach .approach-links{
+ overflow:visible!important;background:transparent!important;box-shadow:none!important;
+}
+#chapters #contact .contact-actions a,
+#chapters #approach .philosophy-link{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.site-header-shell .site-nav-pill,
+.site-header-shell .site-nav-universe,
+.site-header-shell .theme-toggle{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ padding-block:0!important;line-height:1.2!important;vertical-align:middle!important;
+}
+.site-header-shell .site-nav-pill svg,
+.site-header-shell .site-nav-universe .site-sparkle{
+ align-self:center;flex-shrink:0;vertical-align:middle;
+}
+.site-header-shell .site-nav-universe .site-sparkle{line-height:1!important}
+.site-header-shell .site-nav-back :is(.nav-back-short,.nav-back-long){line-height:inherit!important}
+:is(.resume-action,.site-footer-links a,.footer-nav a,.contact-actions a,.philosophy-link,.cta,.hero-secondary,.gallery-action,.lab .action){
+ align-items:center!important;justify-content:center;line-height:1.25!important;
+}
