@@ -14,6 +14,8 @@ on:
       - 'hero-mobile-fit.css'
       - 'site-shell.css'
       - 'site-shell.js'
+      - 'site-navigation.js'
+      - 'control-finish.css'
       - 'glow-finishing.css'
       - 'case-studies.css'
       - 'work-immersive.css'
@@ -41,7 +43,7 @@ permissions:
   contents: read
 jobs:
   responsive-visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
