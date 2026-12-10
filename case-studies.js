@@ -69,10 +69,22 @@ const invitation=document.getElementById('more');
 const chapters=[intro,gallery,invitation];
 let lockedPageY=0, savedBodyStyle=null, savedRootStyle=null, resumeGuardUntil=0;
 let chapterLock=false,chapterFrame=0,chapterTouch=null,chapterWheel=0,chapterWheelReset=0;
+let settleTimer=0;
+function settlePage(){
+ clearTimeout(settleTimer);
+ if(chapterLock||chapterTouch||document.body.classList.contains('project-modal-active'))return;
+ settleTimer=setTimeout(()=>{
+  if(chapterLock||chapterTouch||document.body.classList.contains('project-modal-active'))return;
+  const stop=nearestChapter();
+  if(Math.abs(window.scrollY-chapterTop(stop))>3)chapterGo(stop);
+ },150);
+}
+window.addEventListener('scroll',settlePage,{passive:true});
+window.addEventListener('scrollend',settlePage,{passive:true});
 const chapterTop=el=>Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height));
 function nearestChapter(){return chapters.reduce((a,b)=>Math.abs(chapterTop(a)-window.scrollY)<=Math.abs(chapterTop(b)-window.scrollY)?a:b);}
 function lockPage(){
- cancelAnimationFrame(chapterFrame);chapterLock=false;chapterTouch=null;chapterWheel=0;
+ clearTimeout(settleTimer);cancelAnimationFrame(chapterFrame);chapterLock=false;chapterTouch=null;chapterWheel=0;
  lockedPageY=chapterTop(gallery);window.scrollTo({top:lockedPageY,behavior:'instant'});
  const body=document.body, root=document.documentElement;
  savedBodyStyle=body.getAttribute('style');savedRootStyle=root.getAttribute('style');
@@ -87,7 +99,8 @@ function unlockPage(){
  window.scrollTo({top:chapterTop(gallery),behavior:'instant'});
 }
 function chapterGo(el){
-  if(chapterLock)return;
+  if(chapterLock||document.body.classList.contains('project-modal-active'))return;
+  clearTimeout(settleTimer);
   const from=window.scrollY,to=chapterTop(el);
   if(Math.abs(to-from)<3)return;
   chapterLock=true;
@@ -102,12 +115,12 @@ function chapterGo(el){
     const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     window.scrollTo(0,from+(to-from)*eased);
     if(t<1)chapterFrame=requestAnimationFrame(tick);
-    else{window.scrollTo(0,to);chapterLock=false;}
+    else{window.scrollTo(0,to);chapterLock=false;settlePage();}
   }
   chapterFrame=requestAnimationFrame(tick);
 }
 const nearGalleryStart=()=>Math.abs(window.scrollY-chapterTop(gallery))<42;
-const inProject=target=>!!target.closest('.panel-scroller,#project-track,.work-panel');
+const inProject=target=>!!target.closest('.panel-scroller');
 function chapterIntent(target,direction){
   // The dialog lives outside the gallery DOM. Never intercept its scrolling.
   if(document.body.classList.contains('project-modal-active'))return null;
@@ -122,7 +135,7 @@ window.addEventListener('wheel',event=>{
   if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)*1.1)return;
   const destination=chapterIntent(event.target,Math.sign(event.deltaY));
   if(chapterLock){event.preventDefault();return;}
-  if(!destination)return;
+  if(!destination){if(!inProject(event.target)&&event.cancelable)event.preventDefault();return;}
   event.preventDefault();
   chapterWheel+=event.deltaY;
   clearTimeout(chapterWheelReset);
@@ -130,7 +143,8 @@ window.addEventListener('wheel',event=>{
   if(Math.abs(chapterWheel)>=15){chapterWheel=0;chapterGo(destination);}
 },{passive:false});
 document.addEventListener('touchstart',event=>{
-  if(event.touches.length!==1)return;
+  if(event.touches.length!==1){chapterTouch=null;return;}
+  clearTimeout(settleTimer);
   const finger=event.touches[0];
   chapterTouch={x:finger.clientX,y:finger.clientY,target:event.target,blocked:false};
 },{passive:true});
@@ -141,8 +155,7 @@ document.addEventListener('touchmove',event=>{
   const finger=event.touches[0];
   const dx=finger.clientX-chapterTouch.x,dy=finger.clientY-chapterTouch.y;
   if(Math.abs(dy)<9||Math.abs(dy)<Math.abs(dx)*1.25)return;
-  const destination=chapterIntent(chapterTouch.target,Math.sign(-dy));
-  if(destination||chapterLock){chapterTouch.blocked=true;event.preventDefault();}
+  if(!inProject(chapterTouch.target)||chapterLock){chapterTouch.blocked=true;event.preventDefault();}
 },{passive:false});
 document.addEventListener('touchend',event=>{
   if(document.body.classList.contains('project-modal-active')){chapterTouch=null;return;}
@@ -153,15 +166,17 @@ document.addEventListener('touchend',event=>{
   const target=chapterIntent(chapterTouch.target,Math.sign(-dy));
   chapterTouch=null;
   if(target&&Math.abs(dy)>37&&Math.abs(dy)>Math.abs(dx)*1.2)chapterGo(target);
+  else settlePage();
 },{passive:true});
-document.addEventListener('touchcancel',()=>{chapterTouch=null;},{passive:true});
+document.addEventListener('touchcancel',()=>{chapterTouch=null;settlePage();},{passive:true});
 document.addEventListener('keydown',event=>{
   if(document.body.classList.contains('project-modal-active'))return;
   if(event.ctrlKey||event.metaKey||event.altKey||event.target.closest('input,textarea,select,[contenteditable]')||inProject(event.target))return;
   const direction=['ArrowDown','PageDown',' '].includes(event.key)?1:['ArrowUp','PageUp'].includes(event.key)?-1:0;
   if(!direction)return;
+  if(event.key===' '&&event.target.closest('button,a'))return;
   const target=chapterIntent(event.target,direction);
-  if(target){event.preventDefault();chapterGo(target);}
+  event.preventDefault();if(target)chapterGo(target);
 });
 
 // The card itself grows into a native modal. No duplicate case-study markup,

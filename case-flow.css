@@ -264,3 +264,9 @@ body:has(.case-experience) > #more h2{font-size:clamp(1.8rem,5vw,4rem)!important
 html:has(body.project-modal-active),body.project-modal-active{overscroll-behavior:none!important;overflow:hidden!important;}
 dialog.project-dialog{overscroll-behavior:none!important;touch-action:auto!important;}
 dialog.project-dialog .work-panel .panel-scroller{overscroll-behavior:contain!important;touch-action:pan-y pinch-zoom!important;overflow-y:auto!important;}
+
+/* Native gesture arbitration: prevent the browser from claiming vertical page drags before JS can classify them. Allow horizontal carousel panning and pinch zoom. */
+body:has(.case-experience) :is(.gallery-hero,#gallery,#more){touch-action:pan-x pinch-zoom!important;}
+#gallery #project-track.panels{touch-action:pan-x pinch-zoom!important;overscroll-behavior-y:none!important;}
+#gallery #project-track > .work-panel .panel-scroller{touch-action:pan-x pinch-zoom!important;}
+dialog.project-dialog .work-panel .panel-scroller{touch-action:pan-y pinch-zoom!important;}
