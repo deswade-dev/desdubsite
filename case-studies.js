@@ -81,7 +81,7 @@ function settlePage(){
 }
 window.addEventListener('scroll',settlePage,{passive:true});
 window.addEventListener('scrollend',settlePage,{passive:true});
-const chapterTop=el=>Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height));
+const chapterTop=el=>Math.max(0,Math.min(Math.max(0,document.documentElement.scrollHeight-window.innerHeight),Math.round(el.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height)));
 function nearestChapter(){return chapters.reduce((a,b)=>Math.abs(chapterTop(a)-window.scrollY)<=Math.abs(chapterTop(b)-window.scrollY)?a:b);}
 function lockPage(){
  clearTimeout(settleTimer);cancelAnimationFrame(chapterFrame);chapterLock=false;chapterTouch=null;chapterWheel=0;

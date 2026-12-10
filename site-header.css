@@ -56,3 +56,9 @@ html body header.site-header-shell[data-site-navigation] > nav.site-header-actio
 html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text:is(:hover,:focus-visible)::after{opacity:1;}
 html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text > span{text-decoration:none!important;}
 }
+
+/* Selected Work: viewport-fixed navigation, with a matching in-flow spacer. The header must never participate in chapter scrolling. */
+@media screen {
+html body header.site-header-shell[data-site-navigation="case-studies"]{position:fixed!important;inset:0 0 auto 0!important;transform:none!important;}
+html body:has(>header[data-site-navigation="case-studies"]) > main{padding-top:var(--head-height,74px)!important;}
+}
