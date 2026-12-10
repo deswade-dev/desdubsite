@@ -52,6 +52,7 @@ track.addEventListener('scroll',()=>{
   });
 },{passive:true});
 document.addEventListener('keydown',event=>{
+  if(document.body.classList.contains('project-modal-active'))return;
   if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable]'))return;
   const focusedInside=!!event.target.closest('.gallery-shell');
   const rectangle=gallery.getBoundingClientRect();
@@ -64,8 +65,27 @@ document.addEventListener('keydown',event=>{
 // The gallery is intentionally taller than the viewport: once entered,
 // normal vertical reading and the invitation remain scrollable.
 const intro=document.getElementById('gallery-intro');
+const invitation=document.getElementById('more');
+const chapters=[intro,gallery,invitation];
+let lockedPageY=0, savedBodyStyle=null, savedRootStyle=null, resumeGuardUntil=0;
 let chapterLock=false,chapterFrame=0,chapterTouch=null,chapterWheel=0,chapterWheelReset=0;
 const chapterTop=el=>Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height));
+function nearestChapter(){return chapters.reduce((a,b)=>Math.abs(chapterTop(a)-window.scrollY)<=Math.abs(chapterTop(b)-window.scrollY)?a:b);}
+function lockPage(){
+ cancelAnimationFrame(chapterFrame);chapterLock=false;chapterTouch=null;chapterWheel=0;
+ lockedPageY=chapterTop(gallery);window.scrollTo({top:lockedPageY,behavior:'instant'});
+ const body=document.body, root=document.documentElement;
+ savedBodyStyle=body.getAttribute('style');savedRootStyle=root.getAttribute('style');
+ root.style.setProperty('overflow','hidden','important');root.style.setProperty('overscroll-behavior','none','important');
+ body.style.setProperty('position','fixed','important');body.style.setProperty('top',-lockedPageY+'px','important');body.style.setProperty('left','0','important');body.style.setProperty('right','0','important');body.style.setProperty('width','100%','important');body.style.setProperty('overflow','hidden','important');
+}
+function unlockPage(){
+ const body=document.body,root=document.documentElement;
+ if(savedBodyStyle===null)body.removeAttribute('style');else body.setAttribute('style',savedBodyStyle);
+ if(savedRootStyle===null)root.removeAttribute('style');else root.setAttribute('style',savedRootStyle);
+ sizeHeader();resumeGuardUntil=performance.now()+250;chapterTouch=null;chapterWheel=0;
+ window.scrollTo({top:chapterTop(gallery),behavior:'instant'});
+}
 function chapterGo(el){
   if(chapterLock)return;
   const from=window.scrollY,to=chapterTop(el);
@@ -92,12 +112,13 @@ function chapterIntent(target,direction){
   // The dialog lives outside the gallery DOM. Never intercept its scrolling.
   if(document.body.classList.contains('project-modal-active'))return null;
   if(inProject(target))return null;
-  if(direction>0&&window.scrollY<chapterTop(gallery)-32)return gallery;
-  if(direction<0&&nearGalleryStart())return intro;
-  return null;
+  if(!direction)return null;
+  const index=chapters.indexOf(nearestChapter());
+  return chapters[index+direction]||null;
 }
 window.addEventListener('wheel',event=>{
-  if(document.body.classList.contains('project-modal-active'))return;
+  if(document.body.classList.contains('project-modal-active')){if(!event.target.closest('dialog.project-dialog .panel-scroller')&&event.cancelable)event.preventDefault();return;}
+  if(performance.now()<resumeGuardUntil){if(event.cancelable)event.preventDefault();return;}
   if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)*1.1)return;
   const destination=chapterIntent(event.target,Math.sign(event.deltaY));
   if(chapterLock){event.preventDefault();return;}
@@ -114,7 +135,8 @@ document.addEventListener('touchstart',event=>{
   chapterTouch={x:finger.clientX,y:finger.clientY,target:event.target,blocked:false};
 },{passive:true});
 document.addEventListener('touchmove',event=>{
-  if(document.body.classList.contains('project-modal-active'))return;
+  if(document.body.classList.contains('project-modal-active')){if(!event.target.closest('dialog.project-dialog .panel-scroller')&&event.cancelable)event.preventDefault();return;}
+  if(performance.now()<resumeGuardUntil){if(event.cancelable)event.preventDefault();return;}
   if(!chapterTouch||event.touches.length!==1||!event.cancelable)return;
   const finger=event.touches[0];
   const dx=finger.clientX-chapterTouch.x,dy=finger.clientY-chapterTouch.y;
@@ -124,6 +146,7 @@ document.addEventListener('touchmove',event=>{
 },{passive:false});
 document.addEventListener('touchend',event=>{
   if(document.body.classList.contains('project-modal-active')){chapterTouch=null;return;}
+  if(performance.now()<resumeGuardUntil){chapterTouch=null;return;}
   if(!chapterTouch||!event.changedTouches.length)return;
   const finger=event.changedTouches[0];
   const dx=finger.clientX-chapterTouch.x,dy=finger.clientY-chapterTouch.y;
@@ -133,6 +156,7 @@ document.addEventListener('touchend',event=>{
 },{passive:true});
 document.addEventListener('touchcancel',()=>{chapterTouch=null;},{passive:true});
 document.addEventListener('keydown',event=>{
+  if(document.body.classList.contains('project-modal-active'))return;
   if(event.ctrlKey||event.metaKey||event.altKey||event.target.closest('input,textarea,select,[contenteditable]')||inProject(event.target))return;
   const direction=['ArrowDown','PageDown',' '].includes(event.key)?1:['ArrowUp','PageUp'].includes(event.key)?-1:0;
   if(!direction)return;
@@ -218,18 +242,14 @@ function expandProject(panel){
   panel.classList.remove('is-previewing','is-preview-resetting');
   panel.style.removeProperty('--preview-grow');
   panel.style.removeProperty('--preview-lift');
+  lockPage();
   dialogContent.append(panel);
   track.inert=true;
   document.body.classList.add('project-modal-active');
   projectDialog.showModal();
   sizeProjectDialog();
-  projectDialog.classList.remove('scroll-ready');
-  setTimeout(()=>{
-    if(projectDialog.open&&expandedPanel===panel&&!closingPanel){
-      projectDialog.classList.add('scroll-ready');
-      scheduleProjectRecovery(0);
-    }
-  },reduced.matches?0:780);
+  projectDialog.classList.add('scroll-ready');
+  if(contentScroll)contentScroll.scrollTop=0;
   // Two frames ensure a real before/after paint so the slower expansion
   // visibly eases forward even when Safari receives the initial gesture.
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -254,11 +274,14 @@ function closeExpanded(){
     closingPanel=false;
     track.inert=false;
     document.body.classList.remove('project-modal-active');
+    unlockPage();
     const panelIndex=panels.indexOf(panel);
     if(panelIndex>=0){
       mark(panelIndex,false);
       // The card's previous offset is stale after a portrait/landscape swap.
-      requestAnimationFrame(()=>track.scrollTo({left:panelOffset(panelIndex),behavior:'instant'}));
+      panel.querySelector('.panel-scroller').scrollTop=0;
+      navigate(panelIndex,true);
+      requestAnimationFrame(()=>{if(!expandedPanel){navigate(panelIndex,true);window.scrollTo({top:chapterTop(gallery),behavior:'instant'});}});
     }
     lastWidth=window.innerWidth;
     returnFocus?.focus({preventScroll:true});
@@ -331,7 +354,7 @@ panels.forEach(panel=>{
     if(initial.vertical&&!expandedPanel){
       suppressClickUntil=performance.now()+380;
       if(dy< -78)expandProject(panel);
-      else resetPreview();
+      else {resetPreview();if(dy>78)chapterGo(intro);}
     }
   },{passive:true});
   scroller.addEventListener('touchcancel',()=>{touchStart=null;resetPreview();},{passive:true});
@@ -355,7 +378,7 @@ panels.forEach(panel=>{
     if(expandedPanel||closingPanel||event.ctrlKey||
        Math.abs(event.deltaY)<5||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
     event.preventDefault(); // Never partially scroll the collapsed project.
-    if(event.deltaY<0){wheelProgress=0;resetPreview();return;}
+    if(event.deltaY<0){wheelProgress=0;resetPreview();chapterGo(intro);return;}
     wheelProgress+=Math.abs(event.deltaY);
     showPreview(wheelProgress/175);
     clearTimeout(wheelReset);

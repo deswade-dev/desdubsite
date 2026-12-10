@@ -13,6 +13,7 @@ on:
       - 'home.js'
       - 'hero-mobile-fit.css'
       - 'site-shell.css'
+      - 'site-header.css'
       - 'site-shell.js'
       - 'site-navigation.js'
       - 'control-finish.css'

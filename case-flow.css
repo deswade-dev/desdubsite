@@ -253,3 +253,14 @@ body:has(.case-experience) main > .case-experience{
   padding:clamp(15px,3svh,25px) 0 clamp(20px,4svh,32px)!important;
  }
 }
+
+/* Three independent page destinations; the gallery itself fits its viewport. */
+html:has(.case-experience){scroll-behavior:auto!important;overscroll-behavior-y:none!important;}
+#gallery.case-experience{--project-window:min(660px,max(160px,calc(100svh - var(--head-height) - 150px)));min-height:calc(100svh - var(--head-height))!important;min-height:calc(100dvh - var(--head-height))!important;justify-content:center!important;padding:16px 0!important;}
+body:has(.case-experience) > #more.site-footer{min-height:calc(100svh - var(--head-height))!important;min-height:calc(100dvh - var(--head-height))!important;justify-content:center!important;align-items:center!important;text-align:center;flex-direction:column!important;gap:24px!important;padding:30px 20px!important;}
+body:has(.case-experience) > #more .site-footer-links{justify-content:center!important;}
+body:has(.case-experience) > #more h2{font-size:clamp(1.8rem,5vw,4rem)!important;}
+@media(orientation:landscape) and (max-height:680px){#gallery.case-experience{--project-window:max(120px,calc(100svh - var(--head-height) - 94px));padding:8px 0!important;}}
+html:has(body.project-modal-active),body.project-modal-active{overscroll-behavior:none!important;overflow:hidden!important;}
+dialog.project-dialog{overscroll-behavior:none!important;touch-action:auto!important;}
+dialog.project-dialog .work-panel .panel-scroller{overscroll-behavior:contain!important;touch-action:pan-y pinch-zoom!important;overflow-y:auto!important;}

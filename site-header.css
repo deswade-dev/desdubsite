@@ -26,7 +26,7 @@ html body header.site-header-shell[data-site-navigation] > nav.site-header-actio
  font:600 14px/1.2 'DM Sans',sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important;white-space:nowrap!important;color:#fff0fa!important;transform:none!important;cursor:pointer!important;
 }
 html[data-theme="light"] body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text{color:#482b52!important;}
-html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text:is(:hover,:focus-visible){text-decoration:underline!important;text-underline-offset:5px!important;}
+html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text:is(:hover,:focus-visible){text-decoration:none!important;}
 html body header.site-header-shell[data-site-navigation] .site-nav-text > .control-label{display:inline-block!important;position:static!important;font:inherit!important;letter-spacing:inherit!important;color:inherit!important;}
 html body header.site-header-shell[data-site-navigation] .site-universe-control > .site-sparkle{display:inline-block!important;font:400 20px/1 'DM Sans',sans-serif!important;color:#f6c1e8!important;}
 html[data-theme="light"] body header.site-header-shell[data-site-navigation] .site-universe-control > .site-sparkle{color:#8a3d79!important;}
@@ -48,4 +48,11 @@ html body header.site-header-shell[data-site-navigation] > nav.site-header-actio
 }
 @media screen and (orientation:landscape) and (max-height:560px){
 html body header.site-header-shell[data-site-navigation]{height:60px!important;min-height:60px!important;max-height:60px!important;}
+}
+
+@media screen {
+html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text{position:relative!important;}
+html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text::after{content:'';position:absolute;left:4px;right:4px;bottom:8px;height:1px;background:currentColor;opacity:0;pointer-events:none;}
+html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text:is(:hover,:focus-visible)::after{opacity:1;}
+html body header.site-header-shell[data-site-navigation] > nav.site-header-actions > .site-nav-text > span{text-decoration:none!important;}
 }
