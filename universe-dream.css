@@ -1,0 +1,34 @@
+/* Universe only. No shared header, page or scroll styles. */
+#universe .dream-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#universe .dream-nebula{position:absolute;inset:-25%;background:radial-gradient(ellipse at 30% 35%,#c86cc52c,transparent 43%),radial-gradient(ellipse at 70% 66%,#7d8ee73b,transparent 42%);filter:blur(28px);animation:dream-nebula 36s ease-in-out infinite alternate}
+#universe .dream-sky i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff4fb;box-shadow:0 0 7px #f1b9ff;animation:dream-star var(--t) var(--d) ease-in-out infinite alternate;opacity:.65}
+#universe .dream-ship{position:absolute;top:22%;left:9%;width:52px;opacity:.6;animation:dream-ship 32s ease-in-out infinite alternate}
+#universe .dream-ship svg{width:100%;filter:drop-shadow(0 0 8px #b7b1ff)}
+#universe:not(.open) .dream-sky *,#universe:not(.open) .dream-system .planet-sphere{animation-play-state:paused!important}
+@keyframes dream-star{0%{transform:translate(0,0);opacity:.23}50%{opacity:.95}100%{transform:translate(var(--dx),var(--dy));opacity:.42}}
+@keyframes dream-nebula{to{transform:translate(6%,-4%) rotate(9deg) scale(1.1)}}
+@keyframes dream-ship{to{transform:translate(55vw,13vh) rotate(-8deg)}}
+@keyframes dream-breathe{0%,100%{scale:1;filter:brightness(1)}50%{scale:1.065;filter:brightness(1.15)}}
+#universe .dream-system.solar-system{width:min(92vw,900px)!important;height:auto!important;aspect-ratio:auto!important;margin:clamp(110px,20svh,160px) auto 0!important;display:grid!important;grid-template-columns:1.2fr 1fr;gap:clamp(12px,4vw,54px);align-items:center;z-index:1}
+#universe .dream-system::before,#universe .dream-system::after{display:none}
+#universe .work-system{position:relative;width:100%;aspect-ratio:1;max-height:48svh;min-height:210px}
+#universe .moon-orbit{position:absolute;inset:13%;border:1px solid #f4c3ec55;border-radius:50%;box-shadow:0 0 30px #c380d91b}
+#universe .dream-system .planet{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;padding:4px!important;margin:0!important;gap:5px!important;justify-content:center!important}
+#universe .dream-system .planet-sphere{animation:dream-breathe 6s ease-in-out infinite;animation-delay:-2s;width:clamp(38px,8vw,83px)!important;height:clamp(38px,8vw,83px)!important}
+#universe .dream-system .planet strong{font-size:clamp(10px,1.5vw,15px)!important;line-height:1.15!important}
+#universe .dream-system .work-primary{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:38%!important}
+#universe .work-primary .planet-sphere{width:clamp(65px,13vw,132px)!important;height:clamp(65px,13vw,132px)!important}
+#universe .dream-system .project-moon{position:absolute!important;width:37%!important;transform:translate(-50%,-50%)!important}
+#universe .project-moon .planet-sphere{width:clamp(24px,4.5vw,48px)!important;height:clamp(24px,4.5vw,48px)!important}
+#universe .project-moon:nth-child(3){left:50%!important;top:9%!important;--orb-light:#f8d9ac;--orb-mid:#b9788e}
+#universe .project-moon:nth-child(4){left:91%!important;top:50%!important;--orb-light:#b9e8eb;--orb-mid:#567fa8}
+#universe .project-moon:nth-child(5){left:50%!important;top:91%!important;--orb-light:#f8bde9;--orb-mid:#9c5eaa}
+#universe .project-moon:nth-child(6){left:9%!important;top:50%!important;--orb-light:#cec4ff;--orb-mid:#7464b5}
+#universe .outer-worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,3vh,32px) 8px;align-items:center}
+#universe .black-hole .planet-sphere{background:radial-gradient(circle,#090511 0 43%,#a26cce 48%,#f8c7ed 53%,#6a397c 60%,transparent 72%)!important;border:0;box-shadow:0 0 24px #b66cd87a!important}
+#universe .black-hole .planet-sphere::after{display:none}
+#universe .black-hole small{font-size:9px;color:inherit;opacity:.8}
+html[data-theme="light"] #universe .dream-sky i{background:#a176c6;box-shadow:0 0 5px #b18bdd}
+@media(max-width:650px) and (orientation:portrait){#universe .dream-system.solar-system{grid-template-columns:1fr;gap:12px;width:min(86vw,340px)!important;margin:100px auto 0!important}#universe .work-system{width:min(76vw,260px);justify-self:center;aspect-ratio:1.12;min-height:0;max-height:31svh}#universe .outer-worlds{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#universe .outer-worlds .planet-sphere{width:clamp(28px,10vw,48px)!important;height:clamp(28px,10vw,48px)!important}#universe .dream-system .planet strong{font-size:10px!important}#universe .dream-ship{width:34px}}
+@media(orientation:landscape) and (max-height:650px){#universe .dream-system.solar-system{width:min(76vw,650px)!important;margin:55px auto 0!important;gap:25px}#universe .work-system{min-height:0;max-height:57svh;aspect-ratio:1.25}#universe .dream-system .planet-sphere{width:38px!important;height:38px!important}#universe .work-primary .planet-sphere{width:57px!important;height:57px!important}#universe .project-moon .planet-sphere{width:24px!important;height:24px!important}#universe .outer-worlds{gap:8px}#universe .dream-system .planet strong{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){#universe .dream-sky *,#universe .dream-system .planet-sphere{animation:none!important}}
