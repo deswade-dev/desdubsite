@@ -35,3 +35,19 @@ html body :is(.site-footer-links a,.resume-action,.site-header-shell .site-nav-p
  html body :is(.site-footer-links a,.resume-action,.site-header-shell .site-nav-pill,.site-header-shell .site-nav-universe){box-shadow:none!important}
 }
 }
+
+/* Shared mobile header: bounded grid, independent of legacy page styles. */
+@media screen and (max-width:650px){
+ html body header.site-header-shell[data-site-navigation]{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;justify-content:normal!important;gap:8px!important;padding-inline:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
+ html body header.site-header-shell[data-site-navigation] > .brand{position:static!important;transform:none!important;margin:0!important;justify-self:start!important;white-space:nowrap!important;font-size:21px!important;}
+ html body header.site-header-shell[data-site-navigation] > .site-header-actions{position:static!important;transform:none!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;width:100%!important;min-width:0!important;max-width:100%!important;gap:5px!important;margin:0!important;padding:0!important;}
+ html body header.site-header-shell[data-site-navigation] .site-header-actions :is(.site-nav-pill,.site-nav-universe){min-width:0!important;flex:0 1 auto!important;padding-inline:8px!important;font-size:10px!important;letter-spacing:0!important;gap:4px!important;min-height:40px!important;height:40px!important;}
+ html body header.site-header-shell[data-site-navigation] .site-nav-pill svg{width:12px!important;height:12px!important;flex-basis:12px!important;}
+ html body header.site-header-shell[data-site-navigation] .site-header-actions .site-nav-link{display:none!important;}
+}
+@media screen and (max-width:370px){
+ html body header.site-header-shell[data-site-navigation]{padding-inline:9px!important;gap:5px!important;}
+ html body header.site-header-shell[data-site-navigation] > .site-header-actions{gap:4px!important;}
+ html body header.site-header-shell[data-site-navigation] .site-header-actions :is(.site-nav-pill,.site-nav-universe){padding-inline:6px!important;font-size:9px!important;gap:3px!important;}
+ html body header.site-header-shell[data-site-navigation] .site-header-actions :is(.site-nav-pill svg,.site-nav-universe .site-sparkle){display:none!important;}
+}
