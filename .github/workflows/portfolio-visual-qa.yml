@@ -23,6 +23,7 @@ on:
       - 'portfolio-finish.css'
       - 'portfolio-qa-nov09.css'
       - 'case-flow.css'
+      - 'case-surface.css'
       - 'case-studies.js'
       - 'resume.css'
       - 'philosophy.css'
@@ -61,6 +62,8 @@ jobs:
           echo $! > /tmp/portfolio-http.pid
           sleep 2
           curl -fsS http://127.0.0.1:8765/index.html >/dev/null
+      - name: Verify fixed header and independent case study surface
+        run: node qa/case-surface-qa.mjs
       - name: Verify circular navigation, feature order and live constellation lab
         run: node qa/portfolio-final-pass.mjs
       - name: Verify planets and celestial theme controls

@@ -64,10 +64,11 @@ document.addEventListener('keydown',event=>{
 // Use the same gesture-driven chapter transition as the homepage.
 // The gallery is intentionally taller than the viewport: once entered,
 // normal vertical reading and the invitation remain scrollable.
+const surface=document.getElementById('case-chapters');
 const intro=document.getElementById('gallery-intro');
 const invitation=document.getElementById('more');
 const chapters=[intro,gallery,invitation];
-let lockedPageY=0, savedBodyStyle=null, savedRootStyle=null, resumeGuardUntil=0;
+let resumeGuardUntil=0;
 let chapterLock=false,chapterFrame=0,chapterTouch=null,chapterWheel=0,chapterWheelReset=0;
 let settleTimer=0;
 function settlePage(){
@@ -76,50 +77,45 @@ function settlePage(){
  settleTimer=setTimeout(()=>{
   if(chapterLock||chapterTouch||document.body.classList.contains('project-modal-active'))return;
   const stop=nearestChapter();
-  if(Math.abs(window.scrollY-chapterTop(stop))>3)chapterGo(stop);
+  if(Math.abs(surface.scrollTop-chapterTop(stop))>3)chapterGo(stop);
  },150);
 }
-window.addEventListener('scroll',settlePage,{passive:true});
-window.addEventListener('scrollend',settlePage,{passive:true});
-const chapterTop=el=>Math.max(0,Math.min(Math.max(0,document.documentElement.scrollHeight-window.innerHeight),Math.round(el.getBoundingClientRect().top+window.scrollY-header.getBoundingClientRect().height)));
-function nearestChapter(){return chapters.reduce((a,b)=>Math.abs(chapterTop(a)-window.scrollY)<=Math.abs(chapterTop(b)-window.scrollY)?a:b);}
+surface.addEventListener('scroll',settlePage,{passive:true});
+surface.addEventListener('scrollend',settlePage,{passive:true});
+const chapterTop=el=>Math.max(0,Math.min(surface.scrollHeight-surface.clientHeight,Math.round(el.getBoundingClientRect().top-surface.getBoundingClientRect().top+surface.scrollTop)));
+function nearestChapter(){return chapters.reduce((a,b)=>Math.abs(chapterTop(a)-surface.scrollTop)<=Math.abs(chapterTop(b)-surface.scrollTop)?a:b);}
 function lockPage(){
  clearTimeout(settleTimer);cancelAnimationFrame(chapterFrame);chapterLock=false;chapterTouch=null;chapterWheel=0;
- lockedPageY=chapterTop(gallery);window.scrollTo({top:lockedPageY,behavior:'instant'});
- const body=document.body, root=document.documentElement;
- savedBodyStyle=body.getAttribute('style');savedRootStyle=root.getAttribute('style');
- root.style.setProperty('overflow','hidden','important');root.style.setProperty('overscroll-behavior','none','important');
- body.style.setProperty('position','fixed','important');body.style.setProperty('top',-lockedPageY+'px','important');body.style.setProperty('left','0','important');body.style.setProperty('right','0','important');body.style.setProperty('width','100%','important');body.style.setProperty('overflow','hidden','important');
+ surface.scrollTop=chapterTop(gallery);
+ surface.inert=true;
 }
 function unlockPage(){
- const body=document.body,root=document.documentElement;
- if(savedBodyStyle===null)body.removeAttribute('style');else body.setAttribute('style',savedBodyStyle);
- if(savedRootStyle===null)root.removeAttribute('style');else root.setAttribute('style',savedRootStyle);
+ surface.inert=false;
  sizeHeader();resumeGuardUntil=performance.now()+250;chapterTouch=null;chapterWheel=0;
- window.scrollTo({top:chapterTop(gallery),behavior:'instant'});
+ surface.scrollTop=chapterTop(gallery);
 }
 function chapterGo(el){
   if(chapterLock||document.body.classList.contains('project-modal-active'))return;
   clearTimeout(settleTimer);
-  const from=window.scrollY,to=chapterTop(el);
+  const from=surface.scrollTop,to=chapterTop(el);
   if(Math.abs(to-from)<3)return;
   chapterLock=true;
   clearTimeout(chapterWheelReset);
   chapterWheel=0;
   cancelAnimationFrame(chapterFrame);
   const duration=reduced.matches?0:780;
-  if(!duration){window.scrollTo(0,to);chapterLock=false;return;}
+  if(!duration){surface.scrollTo(0,to);chapterLock=false;return;}
   const begun=performance.now();
   function tick(now){
     const t=Math.min(1,(now-begun)/duration);
     const eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    window.scrollTo(0,from+(to-from)*eased);
+    surface.scrollTo(0,from+(to-from)*eased);
     if(t<1)chapterFrame=requestAnimationFrame(tick);
-    else{window.scrollTo(0,to);chapterLock=false;settlePage();}
+    else{surface.scrollTo(0,to);chapterLock=false;settlePage();}
   }
   chapterFrame=requestAnimationFrame(tick);
 }
-const nearGalleryStart=()=>Math.abs(window.scrollY-chapterTop(gallery))<42;
+const nearGalleryStart=()=>Math.abs(surface.scrollTop-chapterTop(gallery))<42;
 const inProject=target=>!!target.closest('.panel-scroller');
 function chapterIntent(target,direction){
   // The dialog lives outside the gallery DOM. Never intercept its scrolling.
@@ -129,7 +125,7 @@ function chapterIntent(target,direction){
   const index=chapters.indexOf(nearestChapter());
   return chapters[index+direction]||null;
 }
-window.addEventListener('wheel',event=>{
+surface.addEventListener('wheel',event=>{
   if(document.body.classList.contains('project-modal-active')){if(!event.target.closest('dialog.project-dialog .panel-scroller')&&event.cancelable)event.preventDefault();return;}
   if(performance.now()<resumeGuardUntil){if(event.cancelable)event.preventDefault();return;}
   if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)*1.1)return;
@@ -142,13 +138,13 @@ window.addEventListener('wheel',event=>{
   chapterWheelReset=setTimeout(()=>chapterWheel=0,160);
   if(Math.abs(chapterWheel)>=15){chapterWheel=0;chapterGo(destination);}
 },{passive:false});
-document.addEventListener('touchstart',event=>{
+surface.addEventListener('touchstart',event=>{
   if(event.touches.length!==1){chapterTouch=null;return;}
   clearTimeout(settleTimer);
   const finger=event.touches[0];
   chapterTouch={x:finger.clientX,y:finger.clientY,target:event.target,blocked:false};
 },{passive:true});
-document.addEventListener('touchmove',event=>{
+surface.addEventListener('touchmove',event=>{
   if(document.body.classList.contains('project-modal-active')){if(!event.target.closest('dialog.project-dialog .panel-scroller')&&event.cancelable)event.preventDefault();return;}
   if(performance.now()<resumeGuardUntil){if(event.cancelable)event.preventDefault();return;}
   if(!chapterTouch||event.touches.length!==1||!event.cancelable)return;
@@ -157,7 +153,7 @@ document.addEventListener('touchmove',event=>{
   if(Math.abs(dy)<9||Math.abs(dy)<Math.abs(dx)*1.25)return;
   if(!inProject(chapterTouch.target)||chapterLock){chapterTouch.blocked=true;event.preventDefault();}
 },{passive:false});
-document.addEventListener('touchend',event=>{
+surface.addEventListener('touchend',event=>{
   if(document.body.classList.contains('project-modal-active')){chapterTouch=null;return;}
   if(performance.now()<resumeGuardUntil){chapterTouch=null;return;}
   if(!chapterTouch||!event.changedTouches.length)return;
@@ -168,7 +164,7 @@ document.addEventListener('touchend',event=>{
   if(target&&Math.abs(dy)>37&&Math.abs(dy)>Math.abs(dx)*1.2)chapterGo(target);
   else settlePage();
 },{passive:true});
-document.addEventListener('touchcancel',()=>{chapterTouch=null;settlePage();},{passive:true});
+surface.addEventListener('touchcancel',()=>{chapterTouch=null;settlePage();},{passive:true});
 document.addEventListener('keydown',event=>{
   if(document.body.classList.contains('project-modal-active'))return;
   if(event.ctrlKey||event.metaKey||event.altKey||event.target.closest('input,textarea,select,[contenteditable]')||inProject(event.target))return;
@@ -296,7 +292,7 @@ function closeExpanded(){
       // The card's previous offset is stale after a portrait/landscape swap.
       panel.querySelector('.panel-scroller').scrollTop=0;
       navigate(panelIndex,true);
-      requestAnimationFrame(()=>{if(!expandedPanel){navigate(panelIndex,true);window.scrollTo({top:chapterTop(gallery),behavior:'instant'});}});
+      requestAnimationFrame(()=>{if(!expandedPanel){navigate(panelIndex,true);surface.scrollTo({top:chapterTop(gallery),behavior:'instant'});}});
     }
     lastWidth=window.innerWidth;
     returnFocus?.focus({preventScroll:true});
@@ -430,9 +426,9 @@ function initialize(){
   }
   navigate(requested,true);
   // Align direct project deep links below the sticky header.
-  if(location.hash==='#gallery'){
-    requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:chapterTop(gallery),behavior:'instant'})));
-  }
+  if(location.hash==='#gallery'||query){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>surface.scrollTo({top:chapterTop(gallery),behavior:'instant'})));
+  }else if(location.hash==='#more'){surface.scrollTop=chapterTop(invitation);}
 }
 initialize();
 document.fonts?.ready?.then(()=>{
@@ -442,7 +438,7 @@ window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   sizeHeader();
   if(expandedPanel)scheduleProjectRecovery(70);
-  else navigate(current,true);
+  else {navigate(current,true);settlePage();}
 });
 // On return from the background, cancel any chapter transition whose
 // animation frame was paused by the browser, then revive the modal scrollport.
@@ -452,6 +448,7 @@ document.addEventListener('visibilitychange',()=>{
   chapterLock=false;
   chapterTouch=null;
   chapterWheel=0;
+  if(!expandedPanel)settlePage();
   if(expandedPanel){
     scheduleProjectRecovery(80);
     setTimeout(()=>scheduleProjectRecovery(0),350);
@@ -477,9 +474,9 @@ window.addEventListener('resize',()=>{
     scheduleProjectRecovery(160);
     return;
   }
-  if(Math.abs(innerWidth-lastWidth)<2)return;
+  const stop=nearestChapter();
   lastWidth=innerWidth;
   sizeHeader();
-  requestAnimationFrame(()=>navigate(current,true));
+  requestAnimationFrame(()=>{navigate(current,true);surface.scrollTop=chapterTop(stop);});
 },{passive:true});
 })();
